@@ -1,0 +1,5 @@
+extraEnv:
+  KUBE_NAMESPACE:
+    valueFrom:
+      fieldRef:
+        fieldPath: metadata.namespace

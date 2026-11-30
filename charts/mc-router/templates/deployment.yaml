@@ -108,7 +108,7 @@ spec:
                 {{- if hasKey $value "valueFrom" }}
             - name: {{ $key }}
               valueFrom:
-                  {{- $value.valueFrom | toYaml | nindent 14 }}
+                  {{- $value.valueFrom | toYaml | nindent 16 }}
                 {{- end }}
               {{- else }}
             - name: {{ $key }}
