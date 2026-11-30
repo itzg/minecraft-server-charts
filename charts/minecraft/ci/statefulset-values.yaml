@@ -1,0 +1,4 @@
+# Install as a StatefulSet with the default strategyType (Recreate).
+workloadAsStatefulSet: true
+minecraftServer:
+  eula: "TRUE"
