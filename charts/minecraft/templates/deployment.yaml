@@ -31,7 +31,8 @@ spec:
   {{- if .Values.workloadAsStatefulSet }}
   serviceName: {{ template "minecraft.fullname" . }}
   updateStrategy:
-    type: {{ .Values.strategyType }}
+    {{- /* StatefulSets do not support Recreate, the default for Deployments */}}
+    type: {{ eq .Values.strategyType "Recreate" | ternary "RollingUpdate" .Values.strategyType }}
   {{- else }}
   strategy:
     type: {{ .Values.strategyType }}
