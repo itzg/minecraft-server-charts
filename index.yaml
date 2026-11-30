@@ -9,6 +9,37 @@ entries:
           url: https://hub.docker.com/r/itzg/mc-router
     apiVersion: v1
     appVersion: 1.0.0
+    created: "2026-11-30T13:43:10.201644245Z"
+    description: Routes Minecraft client connections to backend servers based upon
+      the requested server address.
+    digest: a1d4ec4ac31bc031b326261f31fd9f41771f77b99d8bdc5a5e61c0c2e8d73e10
+    home: https://github.com/itzg/mc-router
+    keywords:
+    - minecraft
+    - router
+    maintainers:
+    - email: gtaylor@gc-taylor.com
+      name: gtaylor
+    - email: jeff@billimek.com
+      name: billimek
+    - email: itzgeoff@gmail.com
+      name: itzg
+    - email: yannik@carbongem.com
+      name: bibz87
+    name: mc-router
+    sources:
+    - https://github.com/itzg/minecraft-server-charts
+    urls:
+    - https://github.com/itzg/minecraft-server-charts/releases/download/mc-router-1.5.1/mc-router-1.5.1.tgz
+    version: 1.5.1
+  - annotations:
+      artifacthub.io/links: |
+        - name: Image source
+          url: https://github.com/itzg/mc-router
+        - name: Image DockerHub
+          url: https://hub.docker.com/r/itzg/mc-router
+    apiVersion: v1
+    appVersion: 1.0.0
     created: "2026-05-07T17:18:40.711799197Z"
     description: Routes Minecraft client connections to backend servers based upon
       the requested server address.
@@ -405,6 +436,36 @@ entries:
     - https://github.com/itzg/minecraft-server-charts/releases/download/mc-router-1.0.0/mc-router-1.0.0.tgz
     version: 1.0.0
   minecraft:
+  - annotations:
+      artifacthub.io/links: |
+        - name: Image source
+          url: https://github.com/itzg/docker-minecraft-server
+        - name: Image DockerHub
+          url: https://hub.docker.com/r/itzg/minecraft-server
+    apiVersion: v1
+    appVersion: SeeValues
+    created: "2026-11-30T13:43:10.466145834Z"
+    description: Minecraft server
+    digest: c20666878390e4c610fb1330d382f38ea4e5aa8f6da2983bd914ea89755d617b
+    home: https://minecraft.net/
+    keywords:
+    - game
+    - server
+    maintainers:
+    - email: gtaylor@gc-taylor.com
+      name: gtaylor
+    - email: jeff@billimek.com
+      name: billimek
+    - email: itzgeoff@gmail.com
+      name: itzg
+    - email: yannik@carbongem.com
+      name: bibz87
+    name: minecraft
+    sources:
+    - https://github.com/itzg/minecraft-server-charts
+    urls:
+    - https://github.com/itzg/minecraft-server-charts/releases/download/minecraft-5.4.1/minecraft-5.4.1.tgz
+    version: 5.4.1
   - annotations:
       artifacthub.io/links: |
         - name: Image source
@@ -5410,4 +5471,4 @@ entries:
     urls:
     - https://github.com/itzg/minecraft-server-charts/releases/download/rcon-web-admin-0.1.0/rcon-web-admin-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-19T01:02:14.106512545Z"
+generated: "2026-11-30T13:43:10.467177037Z"
