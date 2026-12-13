@@ -1,77 +1,16 @@
 {{- if eq (printf "%s" .Values.minecraftServer.eula) "FALSE" }}
-##############################################################################
-####   ERROR: You did not agree to the EULA in your 'helm install' call.  ####
-##############################################################################
-
-This deployment will be incomplete until you read the Minecraft EULA linked
-in the README.md, then:
-
-    helm upgrade {{ .Release.Name }} itzg/minecraft-bedrock \
-        --namespace {{ .Release.Namespace }} --reuse-values --set minecraftServer.eula=true
-{{- else -}}
-
-{{- $server := .Values.minecraftServer -}}
-{{- $nodePort := eq $server.serviceType "NodePort" -}}
-{{- $loadBalancer := eq $server.serviceType "LoadBalancer" -}}
-{{- $nethernet := eq $server.transport "nethernet" -}}
-{{- $clientPort := $server.serverPort -}}
-{{- if $nodePort -}}
-  {{- $clientPort = $server.nodePort -}}
-{{- end -}}
-{{- $address := "" -}}
-{{- if $nethernet -}}
-  {{- $address = $server.nethernet.advertisedAddress -}}
-{{- else if $loadBalancer -}}
-  {{- $address = default "" $server.loadBalancerIP -}}
-{{- end -}}
-
-{{- if or $nodePort $loadBalancer }}
-{{- if $address }}
-Minecraft server: {{ $address }}
-{{- else if $nodePort }}
-Minecraft server: a node IP address reachable by your players
+Read the EULA, set minecraftServer.eula: "TRUE", then upgrade with your values file.
 {{- else }}
-Find the load balancer's address in EXTERNAL-IP (allocation may take a few minutes):
-  kubectl get svc --namespace {{ .Release.Namespace }} {{ template "minecraft.fullname" . }} -w
-{{- end }}
+Find the Service address and ports:
+  kubectl get svc -n {{ .Release.Namespace }} {{ template "minecraft.fullname" . }}
+{{- if eq .Values.minecraftServer.transport "nethernet" }}
+Allow TCP signaling and UDP gameplay. Configure a reachable advertisedAddress.
 {{- else }}
-This Service is reachable inside the cluster. For external clients, use a
-NodePort or LoadBalancer Service and configure its reachable address.
-kubectl port-forward does not forward UDP gameplay traffic.
+Allow UDP on the Minecraft Service port.
 {{- end }}
-{{- if $clientPort }}
-Port: {{ $clientPort }}
-{{- else }}
-Find the allocated client port with:
-  kubectl get svc --namespace {{ .Release.Namespace }} {{ template "minecraft.fullname" . }} \
-    -o jsonpath='{.spec.ports[?(@.name=="minecraft")].nodePort}'
-{{- end }}
-
-Allow client traffic to:
-{{- if $nethernet }}
-  TCP {{ if $clientPort }}{{ $clientPort }}{{ else }}on the allocated client port shown above{{ end }}
-{{- if $nodePort }}
-  UDP {{ $server.nethernet.nodePortStart }}-{{ add (int $server.nethernet.nodePortStart) (sub (int $server.nethernet.udpPortEnd) (int $server.nethernet.udpPortStart)) }}
-{{- else }}
-  UDP {{ $server.nethernet.udpPortStart }}-{{ $server.nethernet.udpPortEnd }}
-{{- end }}
-
-Minecraft may ask you to trust the server on the first NetherNet connection.
-{{- if not $address }}
-Set minecraftServer.nethernet.advertisedAddress before connecting through NAT
-or a load balancer; otherwise the server advertises its pod address.
-{{- end }}
-{{- else }}
-  UDP {{ if $clientPort }}{{ $clientPort }}{{ else }}on the allocated client port shown above{{ end }}
-{{- end }}
-
-{{- if .Values.persistence.dataDir.enabled }}
-{{- else }}
-
-############################################################################
-###   WARNING: Persistence is disabled!!! You will lose your game state  ###
-###                when the Minecraft pod is terminated.                 ###
-###      See values.yaml's persistence.dataDir.enabled directive.        ###
-############################################################################
+ClusterIP requires internal routing; kubectl port-forward cannot carry UDP.
+See the chart README for NodePort and LoadBalancer configuration.
+{{- if not .Values.persistence.dataDir.enabled }}
+Persistence is disabled: pod removal loses the world. Set persistence.dataDir.enabled: true.
 {{- end }}
 {{- end }}

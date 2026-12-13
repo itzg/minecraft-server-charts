@@ -1,0 +1,13 @@
+image:
+  tag: "2026.10.0"
+minecraftServer:
+  eula: "TRUE"
+  transport: nethernet
+  serviceType: NodePort
+  nodePort: 31234
+  nethernet:
+    udpPortStart: 20000
+    udpPortEnd: 20003
+    nodePortStart: 31240
+    # CI checks installation, not external connectivity.
+    advertisedAddress: "192.0.2.10"

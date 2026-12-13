@@ -5,73 +5,34 @@
     "minecraftServer": {
       "type": "object",
       "properties": {
-        "transport": {
-          "type": "string",
-          "enum": [
-            "nethernet",
-            "raknet"
-          ]
-        }
+        "transport": { "type": "string", "enum": ["", "nethernet", "raknet"] }
       },
-      "required": [
-        "transport"
-      ],
       "if": {
-        "properties": {
-          "transport": {
-            "const": "nethernet"
-          }
-        }
+        "required": ["transport"],
+        "properties": { "transport": { "const": "nethernet" } }
       },
       "then": {
+        "required": ["nethernet"],
         "properties": {
           "nethernet": {
             "type": "object",
+            "required": ["udpPortStart", "udpPortEnd", "advertisedAddress"],
+            "additionalProperties": false,
             "properties": {
-              "udpPortStart": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 65535
-              },
-              "udpPortEnd": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 65535
-              },
-              "nodePortStart": {
-                "type": [
-                  "integer",
-                  "null"
-                ],
-                "minimum": 1,
-                "maximum": 65535
-              },
+              "udpPortStart": { "type": "integer", "minimum": 1, "maximum": 65535 },
+              "udpPortEnd": { "type": "integer", "minimum": 1, "maximum": 65535 },
+              "nodePortStart": { "type": ["integer", "null"], "minimum": 1, "maximum": 65535 },
               "advertisedAddress": {
                 "type": "string",
                 "anyOf": [
-                  {
-                    "const": ""
-                  },
-                  {
-                    "format": "ipv4"
-                  },
-                  {
-                    "format": "ipv6"
-                  }
+                  { "enum": ["", "<public_ip>", "<public_ipv4>", "<public_ipv6>"] },
+                  { "format": "ipv4" },
+                  { "format": "ipv6" }
                 ]
               }
-            },
-            "required": [
-              "udpPortStart",
-              "udpPortEnd",
-              "advertisedAddress"
-            ],
-            "additionalProperties": false
+            }
           }
-        },
-        "required": [
-          "nethernet"
-        ]
+        }
       }
     }
   }
