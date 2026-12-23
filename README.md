@@ -24,7 +24,7 @@ You can then run `helm search repo itzg` to see the charts.
 * [rcon-web-admin](https://github.com/itzg/minecraft-server-charts/tree/master/charts/rcon-web-admin)
 
 ```bash
-helm install --name your-release itzg/minecraft
+helm install your-release itzg/minecraft
 ```
 
 Also see [artifact hub](https://artifacthub.io/packages/search?repo=minecraft-server-charts) for a complete list.

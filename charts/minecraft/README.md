@@ -42,7 +42,7 @@ Refer to [values.yaml](values.yaml) for the full run-down on defaults. These are
 Specify each parameter using the `--set key=value[,key=value]` argument to `helm install`. For example,
 
 ```shell
-helm install --name minecraft \
+helm install minecraft \
   --set minecraftServer.eula=true,minecraftServer.Difficulty=hard \
   itzg/minecraft
 ```
@@ -50,7 +50,7 @@ helm install --name minecraft \
 Alternatively, a YAML file that specifies the values for the parameters can be provided while installing the chart. For example,
 
 ```shell
-helm install --name minecraft -f values.yaml itzg/minecraft
+helm install minecraft -f values.yaml itzg/minecraft
 ```
 
 > **Tip**: You can use the default [values.yaml](values.yaml)
