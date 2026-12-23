@@ -1,82 +1,98 @@
-# Minecraft
+# Minecraft Bedrock
 
-[Minecraft](https://minecraft.net/en/) is a game about placing blocks and going on adventures.
+Deploys one Bedrock server and a Service. Requires Kubernetes with `apps/v1`,
+512 MiB RAM, and a provisioner or existing PVC for persistent storage.
 
-## Introduction
+## Install
 
-This chart creates a single [Minecraft Bedrock Server](https://www.minecraft.net/en-us/download/server/bedrock/) Pod, plus Services for the Minecraft server.
+Read the [EULA](https://account.mojang.com/documents/minecraft_eula), then save
+`values.yaml`:
 
-## Prerequisites
-
-- 512 MB of RAM
-- Kubernetes 1.4+ with Beta APIs enabled
-- PV provisioner support in the underlying infrastructure
-
-## Installing the Chart
-
-To install the chart with the release name `minecraft`, read the [Minecraft EULA](https://account.mojang.com/documents/minecraft_eula) run:
-
-```shell
-helm install minecraft-bedrock \
-  --set minecraftServer.eula=true itzg/minecraft
+```yaml
+minecraftServer:
+  eula: "TRUE"
+  transport: nethernet
+  serviceType: NodePort
+  nodePort: 31234
+  nethernet:
+    advertisedAddress: "192.0.2.10"
+    nodePortStart: 31240
+persistence:
+  dataDir:
+    enabled: true
+extraEnv:
+  ALLOW_LIST_USERS: "YourGamertag:YOUR_XUID"
 ```
 
-This command deploys a Minecraft dedicated server with sensible defaults.
-
-> **Tip**: List all releases using `helm list`
-
-## Uninstalling the Chart
-
-To uninstall/delete the `minecraft-bedrock` deployment:
+Replace the address with a reachable node IP and supply your
+[allowlist](https://github.com/itzg/docker-minecraft-bedrock-server#allowlist).
+Connect to port `31234`; allow TCP `31234` and UDP `31240–31255` through firewalls.
+Choose available NodePorts within your cluster's range.
 
 ```shell
-helm delete minecraft-bedrock
+helm repo add itzg https://itzg.github.io/minecraft-server-charts/
+helm install minecraft-bedrock itzg/minecraft-bedrock -f values.yaml --wait
 ```
 
-The command removes all the Kubernetes components associated with the chart and deletes the release.
+## Networking
 
-## Configuration
+An empty `minecraftServer.transport` preserves legacy UDP ports, environment,
+and probes. Current Bedrock releases need explicit `nethernet`; use `raknet`
+only with compatible older servers. Pin `minecraftServer.version` to retain
+an older binary; pinning `image.tag` alone still downloads `LATEST`.
 
-Refer to [values.yaml](values.yaml) for the full run-down on defaults. These are a mixture of Kubernetes and Minecraft-related directives that map to environment variables in the [itzg/minecraft-bedrock-server](https://hub.docker.com/r/itzg/minecraft-bedrock-server/) Docker image.
+NetherNet needs image `2026.9.1+`. Existing probes auto-detect its protocol.
+The chart generates TCP signaling, UDP gameplay ports, and `SERVER_UDP_PORTS`.
 
-Specify each parameter using the `--set key=value[,key=value]` argument to `helm install`. For example,
+| Setting under `minecraftServer` | Default | Purpose |
+| --- | --- | --- |
+| `transport` | `""` | Legacy behavior, `nethernet`, or `raknet` |
+| `serverPort` | `19132` | NetherNet TCP signaling or legacy UDP |
+| `nethernet.udpPortStart` / `udpPortEnd` | `19140` / `19155` | Inclusive gameplay range |
+| `nethernet.advertisedAddress` | `""` | Reachable IP; unbracketed IPv6 works |
+| `nethernet.nodePortStart` | unset | First consecutive UDP NodePort |
+
+- **NodePort:** requires an advertised address and UDP NodePort range. The example
+  advertises `192.0.2.10:31240-31255:19140-19155`.
+- **LoadBalancer:** set `serviceType: LoadBalancer`, omit both NodePort settings,
+  and advertise the ingress IP. Reserve it separately or update values after
+  allocation. Mixed TCP/UDP Services are stable in Kubernetes 1.26+; check provider support.
+- **ClusterIP:** default Service type. An empty advertised address requires
+  clients to reach pod IPs. HTTP Ingress and `kubectl port-forward` cannot carry UDP.
+- **Public IP:** image `2026.10.0+` resolves `<public_ip>`, `<public_ipv4>`, or
+  `<public_ipv6>` at startup. This discovers egress IPs, not load-balancer ingress.
+
+Check signaling with `curl http://ADDRESS:PORT/v1/join`; join from Minecraft to
+verify gameplay. A first connection may prompt for trust. See the image's
+[NetherNet guide](https://github.com/itzg/docker-minecraft-bedrock-server#nethernet).
+
+## Upgrade
+
+Edit your maintained values file: select NetherNet, add its network settings,
+and remove conflicting `extraEnv.TRANSPORT`, `SERVER_PORT`, and `SERVER_UDP_PORTS`.
+Keep `minecraftServer.serverPort`, release name, namespace, world, and storage settings.
 
 ```shell
-helm install --name minecraft-bedrock \
-  --set minecraftServer.eula=true,minecraftServer.Difficulty=hard \
-  itzg/minecraft
+helm upgrade minecraft-bedrock itzg/minecraft-bedrock -f values.yaml --wait
 ```
 
-Alternatively, a YAML file that specifies the values for the parameters can be provided while installing the chart. For example,
+See [values.yaml](values.yaml) for all settings. Uninstall with
+`helm uninstall minecraft-bedrock`.
+
+## Storage and backups
+
+Persistence defaults to disabled; pod removal loses `/data`.
+Set `persistence.dataDir.enabled: true`; optionally supply `existingClaim`.
+
+Back up with `kubectl cp` after pausing saves:
 
 ```shell
-helm install --name minecraft -f values.yaml itzg/minecraft
-```
-
-> **Tip**: You can use the default [values.yaml](values.yaml)
-
-## Persistence
-
-The [itzg/minecraft-bedrock-server](https://hub.docker.com/r/itzg/minecraft-bedrock-server/) image stores the saved games and mods under /data.
-
-By default a PersistentVolumeClaim is created and mounted for saves but not mods. In order to disable this functionality
-you can change the values.yaml to disable persistence under the sub-sections under `persistence`.
-
-> *"An emptyDir volume is first created when a Pod is assigned to a Node, and exists as long as that Pod is running on that node. When a Pod is removed from a node for any reason, the data in the emptyDir is deleted forever."*
-
-## Backups
-
-You can backup the state of your minecraft server to your local machine via the `kubectl cp` command.  
-
-```shell
-NAMESPACE=default
-POD_ID=lionhope-387ff8d-sdis9
-kubectl attach --namespace ${NAMESPACE} ${POD_ID} -it
+kubectl attach -n NAMESPACE POD -it
 save hold
 save query
-^P + ^Q (CtrlP and CtrlQ)
-kubectl cp ${NAMESPACE}/${POD_ID}:/data .
-kubectl attach --namespace ${NAMESPACE} ${POD_ID} -it
+# Detach: Ctrl-P, Ctrl-Q
+kubectl cp NAMESPACE/POD:/data ./backup
+kubectl attach -n NAMESPACE POD -it
 save resume
-^P + ^Q (CtrlP and CtrlQ)
+# Detach: Ctrl-P, Ctrl-Q
 ```

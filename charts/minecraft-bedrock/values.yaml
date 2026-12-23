@@ -182,8 +182,20 @@ minecraftServer:
   emitServerTelemetry: false
   # Enable lan visibility.
   enableLanVisibility: false
-  # IPv4 UDP port of server. If using a nodePort, set serverPort and nodePort to the same value (e.g. 30000) so ping time displays.
+  # Empty preserves legacy ports and environment. Current servers need nethernet.
+  # Options: "", nethernet, raknet. NetherNet needs image 2026.9.1+.
+  transport: ""
+  # NetherNet TCP signaling port, or RakNet UDP port.
   serverPort: 19132
+  # Used only with transport: nethernet.
+  nethernet:
+    udpPortStart: 19140
+    udpPortEnd: 19155
+    # Reachable IP or <public_ip>, <public_ipv4>, <public_ipv6> (image 2026.10.0+).
+    # Required for NodePort; use the ingress IP for LoadBalancer.
+    advertisedAddress: ""
+    # First consecutive UDP NodePort. Required for NodePort; fit the cluster range.
+    nodePortStart:
   # type of kubernetes service to use
   serviceType: ClusterIP
   ## Set the port used if the serviceType is NodePort

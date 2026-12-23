@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "minecraftServer": {
+      "type": "object",
+      "properties": {
+        "transport": { "type": "string", "enum": ["", "nethernet", "raknet"] }
+      },
+      "if": {
+        "required": ["transport"],
+        "properties": { "transport": { "const": "nethernet" } }
+      },
+      "then": {
+        "required": ["nethernet"],
+        "properties": {
+          "nethernet": {
+            "type": "object",
+            "required": ["udpPortStart", "udpPortEnd", "advertisedAddress"],
+            "additionalProperties": false,
+            "properties": {
+              "udpPortStart": { "type": "integer", "minimum": 1, "maximum": 65535 },
+              "udpPortEnd": { "type": "integer", "minimum": 1, "maximum": 65535 },
+              "nodePortStart": { "type": ["integer", "null"], "minimum": 1, "maximum": 65535 },
+              "advertisedAddress": {
+                "type": "string",
+                "anyOf": [
+                  { "enum": ["", "<public_ip>", "<public_ipv4>", "<public_ipv6>"] },
+                  { "format": "ipv4" },
+                  { "format": "ipv6" }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
