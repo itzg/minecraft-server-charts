@@ -162,7 +162,9 @@ minecraftRouter:
     configObject: Secret
     # Specify a server allow/deny list to restrict which players may trigger the scalers.
     # For more info on the schema, check out the file in `mc-router`
-    # https://github.com/itzg/mc-router/blob/1.29.0/docs/allow-deny-list.schema.json
+    # https://github.com/itzg/mc-router/blob/main/docs/allow-deny-list.schema.json
+    # Since this helm chart doesn't pin a specific mc-router version, there may be some drift between the upstream allow-deny-list.schema.json, and the helm chart schema.
+    # If there is, you can use the --skip-schema-validation helm flag or add spec.source.helm.skipSchemaValidation=true to your ArgoCD app until the helm schema is updated.
     allowDeny: {}
       # global:
       #   denylist:
