@@ -189,6 +189,16 @@
           }
         },
 
+        "watchAllNamespaces": {
+          "type": "boolean",
+          "title": "Watch all namespaces using a ClusterRole, instead of a single namespace using a Role"
+        },
+
+        "watchNamespace": {
+          "type": "string",
+          "title": "Namespace to watch when watchAllNamespaces is false. Defaults to the release namespace"
+        },
+
         "connectionRateLimit": {
           "type": "integer",
           "title": "Max number of connections to allow per second",

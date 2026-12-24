@@ -1,14 +1,17 @@
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRoleBinding
+kind: {{ ternary "ClusterRoleBinding" "RoleBinding" .Values.minecraftRouter.watchAllNamespaces }}
 metadata:
   name: {{ include "mc-router.fullname" . }}
+  {{- if not .Values.minecraftRouter.watchAllNamespaces }}
+  namespace: {{ include "mc-router.watchNamespace" . }}
+  {{- end }}
   labels:
     {{- include "mc-router.labels" . | nindent 4 }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
+  kind: {{ ternary "ClusterRole" "Role" .Values.minecraftRouter.watchAllNamespaces }}
   name: {{ include "mc-router.fullname" . }}
 subjects:
 - kind: ServiceAccount
-  name: {{ include "mc-router.fullname" . }}
+  name: {{ include "mc-router.serviceAccountName" . }}
   namespace: {{ .Release.Namespace }}

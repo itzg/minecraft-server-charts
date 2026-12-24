@@ -62,6 +62,13 @@ Create the name of the service account to use
 {{- end }}
 
 {{/*
+Namespace to watch when not watching all namespaces
+*/}}
+{{- define "mc-router.watchNamespace" -}}
+{{- default .Release.Namespace .Values.minecraftRouter.watchNamespace }}
+{{- end }}
+
+{{/*
 Helper function for environment variables
 */}}
 {{- define "mc-router.envMap" -}}

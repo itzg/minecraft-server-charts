@@ -1,7 +1,10 @@
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRole
+kind: {{ ternary "ClusterRole" "Role" .Values.minecraftRouter.watchAllNamespaces }}
 metadata:
   name: {{ include "mc-router.fullname" . }}
+  {{- if not .Values.minecraftRouter.watchAllNamespaces }}
+  namespace: {{ include "mc-router.watchNamespace" . }}
+  {{- end }}
   labels:
     {{- include "mc-router.labels" . | nindent 4 }}
 rules:
