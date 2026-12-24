@@ -175,6 +175,13 @@ minecraftRouter:
       #   my.other-server.domain:
       #     denylist:
       #     - uuid: some-player-uuid
+  # mc-router can watch all namespaces, or watch a specific namespace.
+  # Defaults to watching all namespaces
+  # When watching all namespaces, a ClusterRole and ClusterRoleBinding are created.
+  # When watching only one namespace, a namespaced Role and RoleBinding are created, and the `KUBE_NAMESPACE` environment variable is set.
+  watchAllNamespaces: true
+  # If watchAllNamespaces: false, and watchNamespace is unset, then watchNamespace defaults to `.Release.Namespace`
+  watchNamespace: ""
 
   # Max number of connections to allow per second
   connectionRateLimit: 1
