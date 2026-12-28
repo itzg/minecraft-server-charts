@@ -72,6 +72,9 @@ spec:
 {{- include "mc-router.envMap" (list "CONNECTION_RATE_LIMIT" .connectionRateLimit) }}
 {{- include "mc-router.envMap" (list "CPU_PROFILE" .cpuProfilePath) }}
 {{- include "mc-router.envMap" (list "DEBUG" .debug.enabled) }}
+            {{- if not .watchAllNamespaces }}
+{{- include "mc-router.envMap" (list "KUBE_NAMESPACE" (include "mc-router.watchNamespace" $)) }}
+            {{- end }}
 
               {{- with .defaultServer }}
 {{- include "mc-router.envMap" (list "DEFAULT" (printf "%s:%d" .host (.port | int))) }}
