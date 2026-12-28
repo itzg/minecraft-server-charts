@@ -9,6 +9,37 @@ entries:
           url: https://hub.docker.com/r/itzg/mc-router
     apiVersion: v1
     appVersion: 1.0.0
+    created: "2026-12-28T15:18:03.733921053Z"
+    description: Routes Minecraft client connections to backend servers based upon
+      the requested server address.
+    digest: b892cc8c8b710c1d9194b19efff28adfc81ffaf7d0f123e78fd54e98adf16b84
+    home: https://github.com/itzg/mc-router
+    keywords:
+    - minecraft
+    - router
+    maintainers:
+    - email: gtaylor@gc-taylor.com
+      name: gtaylor
+    - email: jeff@billimek.com
+      name: billimek
+    - email: itzgeoff@gmail.com
+      name: itzg
+    - email: yannik@carbongem.com
+      name: bibz87
+    name: mc-router
+    sources:
+    - https://github.com/itzg/minecraft-server-charts
+    urls:
+    - https://github.com/itzg/minecraft-server-charts/releases/download/mc-router-1.6.0/mc-router-1.6.0.tgz
+    version: 1.6.0
+  - annotations:
+      artifacthub.io/links: |
+        - name: Image source
+          url: https://github.com/itzg/mc-router
+        - name: Image DockerHub
+          url: https://hub.docker.com/r/itzg/mc-router
+    apiVersion: v1
+    appVersion: 1.0.0
     created: "2026-12-23T22:14:43.955311084Z"
     description: Routes Minecraft client connections to backend servers based upon
       the requested server address.
@@ -5532,4 +5563,4 @@ entries:
     urls:
     - https://github.com/itzg/minecraft-server-charts/releases/download/rcon-web-admin-0.1.0/rcon-web-admin-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-23T22:14:43.95582875Z"
+generated: "2026-12-28T15:18:03.734175932Z"
