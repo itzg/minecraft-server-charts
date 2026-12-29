@@ -1,0 +1,7 @@
+image:
+  tag: "2026.10.0"
+minecraftServer:
+  eula: "TRUE"
+  transport: nethernet
+startupProbe:
+  enabled: true
